@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>三国杀·对决 武将对战数据看板</title>
+  <meta name="description" content="三国杀对决武将对战统计：胜率、选取率、禁用率与机制分析" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div>
+        <h1>三国杀·对决 武将对战数据看板</h1>
+        <p class="subtitle" id="metaLine">加载中…</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn ghost" id="themeBtn" aria-label="切换主题">浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="callout info" id="summaryBox"></section>
+
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <section class="panel">
+      <h2>势力平衡（加权平均胜率）</h2>
+      <div class="bar-list" id="factionBars"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>设计分数 vs 胜率</h2>
+        <div class="bar-list" id="scoreBars"></div>
+      </div>
+      <div class="panel">
+        <h2>技能机制 vs 胜率</h2>
+        <div class="bar-list" id="mechBars"></div>
+      </div>
+      <div class="panel">
+        <h2>触发标签 vs 胜率</h2>
+        <div class="bar-list" id="labelBars"></div>
+      </div>
+      <div class="panel">
+        <h2>奇兵数量 vs 胜率</h2>
+        <div class="bar-list" id="qibingBars"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>武将榜单</h2>
+        <div class="tabs" id="rankTabs">
+          <button type="button" class="tab active" data-tab="win">胜率 TOP10</button>
+          <button type="button" class="tab" data-tab="ban">禁用 TOP10</button>
+          <button type="button" class="tab" data-tab="pick">选取 TOP10</button>
+          <button type="button" class="tab" data-tab="bot">胜率垫底</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="rankTable">
+          <thead>
+            <tr>
+              <th>武将</th>
+              <th>势力</th>
+              <th>体/分</th>
+              <th>胜率</th>
+              <th>选取率</th>
+              <th>禁用率</th>
+              <th>技能</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>体验黑洞（高出场 + 低胜率）</h2>
+      <p class="hint">选取率 ≥ 22% 且胜率 ≤ 45%</p>
+      <div class="table-wrap">
+        <table class="data-table" id="blackholeTable">
+          <thead>
+            <tr>
+              <th>武将</th>
+              <th>势力</th>
+              <th>胜率</th>
+              <th>选取率</th>
+              <th>技能</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel callout warn">
+        <h2>当前优化方向</h2>
+        <ol class="plain-list">
+          <li>优先重做体验黑洞（贾诩/郭淮/曹真/黄忠）</li>
+          <li>削顶端必 ban 怪（郝昭/刘琦/程普/赵云/周泰）</li>
+          <li>系统性抬升 3 分中端将与持续型光环技</li>
+          <li>给冷门异格将差异化出场理由</li>
+          <li>补强群雄势力</li>
+        </ol>
+      </div>
+      <div class="panel callout ok">
+        <h2>新武将设计方向</h2>
+        <ol class="plain-list">
+          <li>给「触发+伏击」收益封顶，避免新必 ban 怪</li>
+          <li>把强度做进主动/持续技并补下限保护</li>
+          <li>主推 2 血脆皮 / 4 血核心，慎用 3 血肉盾</li>
+          <li>标配 1–2 张主题奇兵构筑 combo</li>
+          <li>用异格作为冷门本体重做实验田</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>全部有效武将明细</h2>
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="搜索武将名/称号/技能…" />
+          <select id="factionFilter">
+            <option value="">全部势力</option>
+            <option value="蜀">蜀</option>
+            <option value="魏">魏</option>
+            <option value="吴">吴</option>
+            <option value="群">群</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table class="data-table sortable" id="allTable">
+          <thead>
+            <tr>
+              <th data-key="idx">#</th>
+              <th data-key="name">武将</th>
+              <th data-key="faction">势力</th>
+              <th data-key="hp">体/分</th>
+              <th data-key="wr">胜率</th>
+              <th data-key="pr">选取率</th>
+              <th data-key="br">禁用率</th>
+              <th data-key="picks">样本</th>
+              <th>标签</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>数据来源：djol.inkuuu.com 对战统计 + duijue.wiki 武将基础信息 · 样本≥150 场</p>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
